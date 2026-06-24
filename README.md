@@ -37,9 +37,32 @@ raku bin/29-mailform.raku
 
 ## Description
 
-`Air::Plugin::MailForm` provides a ready-to-use contact form with name, email, and message fields. On submission it validates the inputs and sends the form data via SMTP using [Net::SMTP](https://raku.land/zef:raku-community-modules/Net::SMTP).
+`Air::Plugin::MailForm` is a two-class plugin. `Air::Plugin::MailForm` is the field-free base that provides SMTP sending and form lifecycle (validate → send → finish/retry). `Air::Plugin::ContactForm` is the built-in subclass that adds name, email, and message fields. The exported `$mail-form` singleton is a `ContactForm` instance, so most users need nothing more than `use Air::Plugin::MailForm`.
 
 SMTP credentials and routing are configured entirely through environment variables so no secrets appear in source code.
+
+## Custom Fields
+
+Subclass `Air::Plugin::MailForm` to define your own fields. Override `method mail-body` to control the email body text:
+
+```raku
+use Air::Plugin::MailForm;
+use Air::Form;
+
+class EnquiryForm is Air::Plugin::MailForm {
+    has Str $.company is required;
+    has Str $.phone   is tel;
+    has Str $.message is multiline;
+
+    method mail-body {
+        "Company: { $.company }\nPhone: { $.phone }\n\n{ $.message }"
+    }
+}
+
+our $enquiry-form = EnquiryForm.empty;
+# site :register[$enquiry-form], ...
+# page main $enquiry-form;
+```
 
 ## Environment Variables
 

@@ -4,9 +4,6 @@ use Air::Form;
 use Net::SMTP;
 
 class Air::Plugin::MailForm does Form {
-    has Str $.name    is validated(%va<names>) is required;
-    has Str $.email   is validated(%va<email>) is email is required;
-    has Str $.message is validated(%va<notes>) is multiline(:5rows, :60cols) is required;
 
     method do-form-attrs {
         self.form-attrs: {:submit-button-text('Send Message')}
@@ -14,12 +11,14 @@ class Air::Plugin::MailForm does Form {
 
     method validate-form { }
 
+    method mail-body(--> Str) { '' }
+
     method form-routes {
         self.init;
 
         self.submit: -> Air::Plugin::MailForm $form {
             if $form.is-valid {
-                note "MailForm submission from: { $form.email }";
+                note "MailForm submission";
                 start {
                     my $mail = start {
                         CATCH { default { note "SMTP error: $_" } }
@@ -37,7 +36,17 @@ class Air::Plugin::MailForm does Form {
     }
 }
 
-our $mail-form is export = Air::Plugin::MailForm.empty;
+class Air::Plugin::ContactForm is Air::Plugin::MailForm {
+    has Str $.name    is validated(%va<names>) is required;
+    has Str $.email   is validated(%va<email>) is email is required;
+    has Str $.message is validated(%va<notes>) is multiline(:5rows, :60cols) is required;
+
+    method mail-body {
+        "Name:    { $.name  }\nEmail:   { $.email }\n\n{ $.message }"
+    }
+}
+
+our $mail-form is export = Air::Plugin::ContactForm.empty;
 
 sub send-mail-form(Air::Plugin::MailForm $form) {
     my $host    = %*ENV<SMTP_HOST>;
@@ -54,10 +63,7 @@ sub send-mail-form(Air::Plugin::MailForm $form) {
         To:      $to
         Subject: $subject
 
-        Name:    { $form.name  }
-        Email:   { $form.email }
-
-        { $form.message }
+        { $form.mail-body }
         END
 
     my @to = "<$to>", ({"<$_>"} with $bcc);
