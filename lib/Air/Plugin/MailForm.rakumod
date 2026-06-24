@@ -54,13 +54,13 @@ sub send-mail-form(Air::Plugin::MailForm $form) {
         To:      $to
         Subject: $subject
 
-        Name:    { $form.name }
+        Name:    { $form.name  }
         Email:   { $form.email }
 
         { $form.message }
         END
 
-    my @to = "<$to>", |($bcc ?? "<$bcc>" !! ());
+    my @to = "<$to>", ({"<$_>"} with $bcc);
 
     my $smtp = Net::SMTP.new(:server($host), :$port);
     $smtp.auth($user, $pass);
