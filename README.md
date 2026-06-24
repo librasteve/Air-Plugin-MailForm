@@ -54,8 +54,17 @@ class EnquiryForm is Air::Plugin::MailForm {
     has Str $.phone   is tel;
     has Str $.message is multiline;
 
-    method mail-body {
-        "Company: { $.company }\nPhone: { $.phone }\n\n{ $.message }"
+    method mail-message(Str $from, Str $to, Str $subject --> Str) {
+        qq:to/END/;
+        From:    $from
+        To:      $to
+        Subject: $subject
+
+        Company: { $.company }
+        Phone:   { $.phone   }
+
+        { $.message }
+        END
     }
 
     method form-routes {

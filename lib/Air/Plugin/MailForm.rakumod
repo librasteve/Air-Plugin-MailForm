@@ -16,7 +16,7 @@ class Air::Plugin::MailForm does Form {
 
     method validate-form { }
 
-    method mail-body(--> Str) { '' }
+    method mail-message(Str $from, Str $to, Str $subject --> Str) { '' }
 
     method submit-form(Air::Plugin::MailForm $form) {
         if $form.is-valid {
@@ -45,10 +45,19 @@ class Air::Plugin::MailForm does Form {
 class Air::Plugin::ContactForm is Air::Plugin::MailForm {
     has Str $.name    is validated(%va<names>) is required;
     has Str $.email   is validated(%va<email>) is email is required;
-    has Str $.message is multiline(:5rows, :60cols) is required;
+    has Str $.message is multiline(:5rows, :60cols);
 
-    method mail-body {
-        "Name:    { $.name  }\nEmail:   { $.email }\n\n{ $.message }"
+    method mail-message(Str $from, Str $to, Str $subject --> Str) {
+        qq:to/END/;
+        From:    $from
+        To:      $to
+        Subject: $subject
+
+        Name:    { $.name  }
+        Email:   { $.email }
+
+        { $.message }
+        END
     }
 
     method form-routes {
@@ -75,16 +84,9 @@ sub send-mail-form(Air::Plugin::MailForm $form) {
     my $bcc     = %*ENV<MAIL_BCC>;
     my $subject = %*ENV<MAIL_SUBJECT> // 'Contact Form Submission';
 
-    my $message = qq:to/END/;
-        From:    $from
-        To:      $to
-        Subject: $subject
-
-        { $form.mail-body }
-        END
+    my $message = $form.mail-message($from, $to, $subject);
 
     my @to = "<$to>", ({"<$_>"} with $bcc);
-
     my $smtp = Net::SMTP.new(:server($host), :$port);
     $smtp.auth($user, $pass);
     $smtp.send("<$from>", @to, $message);
