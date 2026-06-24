@@ -45,7 +45,7 @@ class Air::Plugin::MailForm does Form {
 class Air::Plugin::ContactForm is Air::Plugin::MailForm {
     has Str $.name    is validated(%va<names>) is required;
     has Str $.email   is validated(%va<email>) is email is required;
-    has Str $.message is validated(%va<notes>) is multiline(:5rows, :60cols) is required;
+    has Str $.message is multiline(:5rows, :60cols) is required;
 
     method mail-body {
         "Name:    { $.name  }\nEmail:   { $.email }\n\n{ $.message }"
