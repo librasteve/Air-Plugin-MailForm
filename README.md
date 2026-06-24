@@ -84,6 +84,33 @@ our $enquiry-form = EnquiryForm.empty;
 | `MAIL_BCC`     | —                         | BCC address (optional)  |
 | `MAIL_SUBJECT` | `Contact Form Submission` | Email subject line      |
 
+## Docker
+
+Pass the variables at `docker run` time with `-e` flags — never bake secrets into the image:
+
+```sh
+docker run -p 3000:3000 \
+  -e SMTP_USER=myuser \
+  -e SMTP_PASS=mypass \
+  -e MAIL_FROM=webserver@example.com \
+  -e MAIL_TO=contact@example.com \
+  myimage
+```
+
+For multiple containers or CI pipelines an env file is tidier:
+
+```sh
+# .env  (add to .gitignore — never commit this)
+SMTP_USER=myuser
+SMTP_PASS=mypass
+MAIL_FROM=webserver@example.com
+MAIL_TO=contact@example.com
+```
+
+```sh
+docker run -p 3000:3000 --env-file .env myimage
+```
+
 ## Installation
 
 If you already have [Air](https://raku.land/zef:librasteve/Air) working, then:
