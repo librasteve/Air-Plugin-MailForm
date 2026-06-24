@@ -18,30 +18,26 @@ class Air::Plugin::MailForm does Form {
 
     method mail-body(--> Str) { '' }
 
-    method form-routes {
-        self.init;
+    method submit-form(Air::Plugin::MailForm $form) {
+        if $form.is-valid {
+            note "MailForm submission";
+            my $mail = start { send-mail-form($form) };
+            await Promise.anyof($mail, Promise.in(30));
 
-        self.submit: -> Air::Plugin::MailForm $form {
-            if $form.is-valid {
-                note "MailForm submission";
-                my $mail = start { send-mail-form($form) };
-                await Promise.anyof($mail, Promise.in(30));
-
-                if $mail.status == Kept {
-                    self.finish: '<p style="text-align:center"><em><u>Thank you — your message has been sent!</u></em></p>'
-                }
-                elsif $mail.status == Planned {
-                    note "MailForm: SMTP timed out after 30s";
-                    self.finish: '<p style="text-align:center"><em>Sorry — the mail server timed out. Please try again later.</em></p>'
-                }
-                else {
-                    note "MailForm: { $mail.cause.message }";
-                    self.finish: '<p style="text-align:center"><em>Sorry — your message could not be sent. Please try again later.</em></p>'
-                }
+            if $mail.status == Kept {
+                self.finish: '<p style="text-align:center"><em><u>Thank you — your message has been sent!</u></em></p>'
+            }
+            elsif $mail.status == Planned {
+                note "MailForm: SMTP timed out after 30s";
+                self.finish: '<p style="text-align:center"><em>Sorry — the mail server timed out. Please try again later.</em></p>'
             }
             else {
-                self.retry: $form
+                note "MailForm: { $mail.cause.message }";
+                self.finish: '<p style="text-align:center"><em>Sorry — your message could not be sent. Please try again later.</em></p>'
             }
+        }
+        else {
+            self.retry: $form
         }
     }
 }
@@ -53,6 +49,13 @@ class Air::Plugin::ContactForm is Air::Plugin::MailForm {
 
     method mail-body {
         "Name:    { $.name  }\nEmail:   { $.email }\n\n{ $.message }"
+    }
+
+    method form-routes {
+        self.init;
+        self.submit: -> Air::Plugin::ContactForm $form {
+            self.submit-form($form)
+        }
     }
 }
 

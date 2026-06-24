@@ -57,6 +57,13 @@ class EnquiryForm is Air::Plugin::MailForm {
     method mail-body {
         "Company: { $.company }\nPhone: { $.phone }\n\n{ $.message }"
     }
+
+    method form-routes {
+        self.init;
+        self.submit: -> EnquiryForm $form {
+            self.submit-form($form)
+        }
+    }
 }
 
 our $enquiry-form = EnquiryForm.empty;
