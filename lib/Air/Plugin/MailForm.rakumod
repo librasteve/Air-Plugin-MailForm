@@ -1,0 +1,66 @@
+use Air::Functional :BASE;
+use Air::Base;
+use Air::Form;
+use Net::SMTP;
+
+class Air::Plugin::MailForm does Form {
+    has Str $.name    is validated(%va<names>) is required;
+    has Str $.email   is validated(%va<email>) is email is required;
+    has Str $.message is validated(%va<notes>) is multiline(:5rows, :60cols) is required;
+
+    method do-form-attrs {
+        self.form-attrs: {:submit-button-text('Send Message')}
+    }
+
+    method validate-form { }
+
+    method form-routes {
+        self.init;
+
+        self.submit: -> Air::Plugin::MailForm $form {
+            if $form.is-valid {
+                note "MailForm submission from: { $form.email }";
+                start {
+                    my $mail = start {
+                        CATCH { default { note "SMTP error: $_" } }
+                        send-mail-form($form)
+                    };
+                    await Promise.anyof($mail, Promise.in(30));
+                    note "SMTP: timed out after 30s" if $mail.status == Planned;
+                }
+                self.finish: '<p style="text-align:center"><em><u>Thank you — your message has been sent!</u></em></p>'
+            }
+            else {
+                self.retry: $form
+            }
+        }
+    }
+}
+
+our $mail-form is export = Air::Plugin::MailForm.empty;
+
+sub send-mail-form(Air::Plugin::MailForm $form) {
+    my $host    = %*ENV<SMTP_HOST>    // 'mail-eu.smtp2go.com';
+    my $port    = (%*ENV<SMTP_PORT>   // '587').Int;
+    my $user    = %*ENV<SMTP_USER>;
+    my $pass    = %*ENV<SMTP_PASS>;
+    my $from    = %*ENV<MAIL_FROM>;
+    my $to      = %*ENV<MAIL_TO>;
+    my $subject = %*ENV<MAIL_SUBJECT> // 'Contact Form Submission';
+
+    my $message = qq:to/END/;
+        From:    $from
+        To:      $to
+        Subject: $subject
+
+        Name:    { $form.name }
+        Email:   { $form.email }
+
+        { $form.message }
+        END
+
+    my $smtp = Net::SMTP.new(:server($host), :$port);
+    $smtp.auth($user, $pass);
+    $smtp.send("<$from>", "<$to>", $message);
+    $smtp.quit;
+}

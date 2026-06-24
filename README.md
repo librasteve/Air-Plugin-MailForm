@@ -1,0 +1,76 @@
+[![Actions Status](https://github.com/librasteve/Air-Plugin-MailForm/actions/workflows/test.yml/badge.svg)](https://github.com/librasteve/Air-Plugin-MailForm/actions)
+
+# Air::Plugin::MailForm
+
+A plugin for the Raku [Air](https://raku.land/zef:librasteve/Air) web framework that renders a contact form and sends submissions via SMTP.
+
+## Synopsis
+
+```raku
+#!/usr/bin/env raku
+
+use Air::Functional :BASE;
+use Air::Base;
+use Air::Plugin::MailForm;
+
+my $site =
+site :register[$mail-form, LightDark.new],
+    page
+        main [
+            h3 'Contact Us';
+            $mail-form;
+        ]
+;
+
+$site.serve;
+```
+
+Set environment variables before running:
+
+```sh
+export SMTP_USER=myuser
+export SMTP_PASS=mypass
+export MAIL_FROM=webserver@example.com
+export MAIL_TO=contact@example.com
+raku bin/29-mailform.raku
+```
+
+## Description
+
+`Air::Plugin::MailForm` provides a ready-to-use contact form with name, email, and message fields. On submission it validates the inputs and sends the form data via SMTP using [Net::SMTP](https://raku.land/zef:raku-community-modules/Net::SMTP).
+
+SMTP credentials and routing are configured entirely through environment variables so no secrets appear in source code.
+
+## Environment Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `SMTP_HOST` | `mail-eu.smtp2go.com` | SMTP server hostname |
+| `SMTP_PORT` | `587` | SMTP server port |
+| `SMTP_USER` | — | SMTP username |
+| `SMTP_PASS` | — | SMTP password |
+| `MAIL_FROM` | — | Envelope sender address |
+| `MAIL_TO` | — | Recipient address |
+| `MAIL_SUBJECT` | `Contact Form Submission` | Email subject line |
+
+## Installation
+
+If you already have [Air](https://raku.land/zef:librasteve/Air) working, then:
+
+ - `zef install Air::Plugin::MailForm`
+
+Otherwise, follow the Air::Examples [Getting Started](https://github.com/librasteve/Air-Examples/blob/main/README.md#getting-started)
+
+ - `cd Air-Examples`
+ - `raku bin/29-mailform.raku`
+ - point browser to `http://localhost:3000`
+
+## Author
+
+librasteve <librasteve@furnival.net>
+
+## Copyright and License
+
+Copyright 2026 Stephen Roe.
+
+This library is free software; you can redistribute it and/or modify it under the Artistic License 2.0.

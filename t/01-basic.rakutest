@@ -1,0 +1,6 @@
+use Test;
+use Air::Plugin::MailForm;
+
+pass "replace me";
+
+done-testing;

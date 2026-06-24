@@ -1,0 +1,34 @@
+{
+  "auth": "zef:librasteve",
+  "authors": [
+    "librasteve"
+  ],
+  "build-depends": [
+  ],
+  "depends": [
+    "Air",
+    "Net::SMTP"
+  ],
+  "description": "MailForm plugin for the Air web framework",
+  "license": "Artistic-2.0",
+  "name": "Air::Plugin::MailForm",
+  "perl": "6.d",
+  "provides": {
+    "Air::Plugin::MailForm": "lib/Air/Plugin/MailForm.rakumod"
+  },
+  "rakudoc": false,
+  "resources": [
+  ],
+  "source-url": "https://github.com/librasteve/Air-Plugin-MailForm.git",
+  "tags": [
+    "air",
+    "mail",
+    "form",
+    "smtp",
+    "html",
+    "web"
+  ],
+  "test-depends": [
+  ],
+  "version": "0.0.1"
+}
