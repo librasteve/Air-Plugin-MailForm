@@ -40,12 +40,13 @@ class Air::Plugin::MailForm does Form {
 our $mail-form is export = Air::Plugin::MailForm.empty;
 
 sub send-mail-form(Air::Plugin::MailForm $form) {
-    my $host    = %*ENV<SMTP_HOST>    // 'mail-eu.smtp2go.com';
-    my $port    = (%*ENV<SMTP_PORT>   // '587').Int;
+    my $host    = %*ENV<SMTP_HOST>;
+    my $port    = %*ENV<SMTP_PORT>   // '587';
     my $user    = %*ENV<SMTP_USER>;
     my $pass    = %*ENV<SMTP_PASS>;
     my $from    = %*ENV<MAIL_FROM>;
     my $to      = %*ENV<MAIL_TO>;
+    my $bcc     = %*ENV<MAIL_BCC>;
     my $subject = %*ENV<MAIL_SUBJECT> // 'Contact Form Submission';
 
     my $message = qq:to/END/;
@@ -59,8 +60,10 @@ sub send-mail-form(Air::Plugin::MailForm $form) {
         { $form.message }
         END
 
+    my @to = "<$to>", |($bcc ?? "<$bcc>" !! ());
+
     my $smtp = Net::SMTP.new(:server($host), :$port);
     $smtp.auth($user, $pass);
-    $smtp.send("<$from>", "<$to>", $message);
+    $smtp.send("<$from>", @to, $message);
     $smtp.quit;
 }

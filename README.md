@@ -43,15 +43,16 @@ SMTP credentials and routing are configured entirely through environment variabl
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|---|---|---|
-| `SMTP_HOST` | `mail-eu.smtp2go.com` | SMTP server hostname |
-| `SMTP_PORT` | `587` | SMTP server port |
-| `SMTP_USER` | — | SMTP username |
-| `SMTP_PASS` | — | SMTP password |
-| `MAIL_FROM` | — | Envelope sender address |
-| `MAIL_TO` | — | Recipient address |
-| `MAIL_SUBJECT` | `Contact Form Submission` | Email subject line |
+| Variable       | Default                   | Description             |
+|----------------|---------------------------|-------------------------|
+| `SMTP_HOST`    | `mail-eu.smtp2go.com`     | SMTP server hostname    |
+| `SMTP_PORT`    | `587`                     | SMTP server port        |
+| `SMTP_USER`    | —                         | SMTP username           |
+| `SMTP_PASS`    | —                         | SMTP password           |
+| `MAIL_FROM`    | —                         | Envelope sender address |
+| `MAIL_TO`      | —                         | Recipient address       |
+| `MAIL_BCC`     | —                         | BCC address (optional)  |
+| `MAIL_SUBJECT` | `Contact Form Submission` | Email subject line      |
 
 ## Installation
 
